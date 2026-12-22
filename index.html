@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Dashboard</title>
+<meta name="description" content="A shared family dashboard.">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Family">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="grid" id="dashboard" inert aria-hidden="true">
+  <section class="card wide"><h2>This Week</h2><div id="events"></div>
+    <div class="add"><input id="eDate" type="date"><input id="eTime" type="time"><input id="eTitle" placeholder="Appointment or event" style="flex:3"><button class="b" id="eAdd">Add</button></div>
+  </section>
+  <section class="card" id="wxCard"><div id="wx" class="mut">Loading…</div></section>
+  <section class="card"><h2 id="rH">Reason I Like You</h2><div class="reason" id="reason">Add your first reason below ♥</div>
+    <div class="add" id="rRow"><input id="rText" placeholder="Why I like you…" style="flex:3"><button class="b" id="rAdd">Add</button><button class="b g" id="rNext">Another</button></div>
+  </section>
+  <section class="card"><h2>To-Do List</h2><ul id="chores"></ul>
+    <div class="add"><input id="cText" placeholder="New to-do" style="flex:3"><select id="cWho"><option>Carson</option><option>Jamie</option><option>Anyone</option></select><button class="b" id="cAdd">Add</button></div>
+    <div class="add"><button class="b g" id="cReset">Uncheck all</button></div>
+  </section>
+  <section class="card"><h2>Shopping List</h2><ul id="shop"></ul>
+    <div class="add"><input id="sText" placeholder="Add item" style="flex:3"><button class="b" id="sAdd">Add</button><button class="b g" id="sClear">Clear checked</button></div>
+  </section>
+  <section class="card" id="clockCard"><div id="time"></div><div id="date"></div><button class="xp" id="accountButton" type="button" aria-label="Account and sync status" title="Account and sync status"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button></section>
+</div>
+<div id="wxPage"><div id="wxHead"><button class="b" id="wxBack">← Back</button><div class="ttl">This Week's Weather</div></div><div id="wxDays"></div><div class="wx-source">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · rounded for display</div></div>
+<div id="pg"><div id="pgHead"><button class="b" id="pgBack">← Back</button><div class="ttl" id="pgTtl"></div></div><div id="pgBody"></div><div class="add" id="pgAdd"></div></div>
+<div id="ed"><div id="edBox"><div class="ttl" id="edT"></div><div id="edF"></div><div class="edb"><button class="b g" id="edDel">Delete</button><span style="flex:1"></span><button class="b g" id="edCan">Cancel</button><button class="b" id="edSave">Save</button></div></div></div>
+<div id="toast"></div>
+<div id="authScreen" role="dialog" aria-modal="true" aria-label="Sign in to Family Dashboard">
+  <section class="auth-card">
+    <h1>Family Dashboard</h1>
+    <p class="mut" id="authMessage" role="status">Connecting…</p>
+    <form id="loginForm" hidden>
+      <label for="email">Email</label><input type="email" id="email" autocomplete="username" required>
+      <label for="password">Password</label><input type="password" id="password" autocomplete="current-password" required>
+      <button class="b" id="signIn" type="submit">Sign in</button>
+    </form>
+    <button class="b g" id="authRetry" type="button" hidden>Retry</button>
+    <button class="b g" id="authSignOut" type="button" hidden>Sign out</button>
+  </section>
+</div>
+<dialog id="accountDialog" aria-label="Account and sync">
+  <h2>Account</h2><p id="accountEmail"></p><p class="mut" id="accountStatus" role="status"></p>
+  <div class="account-actions"><button class="b g" id="syncNow" type="button">Sync now</button><button class="b g" id="signOut" type="button">Sign out</button><button class="b" id="accountClose" type="button">Close</button></div>
+</dialog>
+<div id="syncNotice" role="status" aria-live="polite" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script src="./weather.js"></script>
+<script src="./app.js"></script>
+<script src="./database.js"></script>
+</body>
+</html>
