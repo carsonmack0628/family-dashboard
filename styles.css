@@ -241,3 +241,24 @@ button.hd:active,li.drag button.hd{cursor:grabbing;background:var(--bg)}
 #wxCard .wx .big{font-size:3.5rem}
 #wxCard .wx .tmp{font-size:3.3rem}
 @media (max-width:520px){#clockCard{min-height:150px}}
+
+/* Smaller visual list circles while retaining a comfortably sized touch target. */
+li input[type="checkbox"]{
+  width:1.4rem;height:1.4rem;min-width:24px;min-height:24px;
+  border:0;border-radius:50%;background:transparent;
+  cursor:pointer;position:relative;
+}
+li input[type="checkbox"]:checked{background:transparent;border:0}
+li input[type="checkbox"]::before{
+  content:"";position:absolute;left:50%;top:50%;
+  width:1.12rem;height:1.12rem;transform:translate(-50%,-50%);
+  border:1.6px solid var(--mut);border-radius:50%;
+  box-sizing:border-box;background:transparent;
+}
+li input[type="checkbox"]:checked::before{background:var(--acc);border-color:var(--acc)}
+li input[type="checkbox"]:checked::after{
+  left:50%;top:47%;width:.28rem;height:.52rem;
+  border:solid #fff;border-width:0 2px 2px 0;
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+li input[type="checkbox"]:focus-visible{outline:2px solid var(--acc);outline-offset:1px}

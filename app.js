@@ -10,7 +10,7 @@ function clockTimeHTML(n){
   return clockFormatter.formatToParts(n).map(p=>p.type==="dayPeriod"?'<span class="clock-period">'+esc(p.value)+'</span>':esc(p.value)).join("");
 }
 let renderedDay=null;
-function tick(){const n=new Date();$("date").textContent=n.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});$("time").innerHTML=clockTimeHTML(n);if(renderedDay!==iso(n)){renderedDay=iso(n);rIdx=null;renderAll()}else if(pgK==="clock")drawPage()}
+function tick(){const n=new Date();$("date").textContent=n.toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"});$("time").innerHTML=clockTimeHTML(n);if(renderedDay!==iso(n)){renderedDay=iso(n);rIdx=null;renderAll()}else if(pgK==="clock")drawPage()}
 
 
 function fmtTime(t){if(!t)return"All day";const[h,m]=t.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
@@ -326,7 +326,7 @@ async function drawPage(){
     h='<div class="rp">'+esc(t)+'</div>';
     if(await isOwner()&&r.length)h+='<div class="rl"><div class="dn">All reasons</div>'+r.map(x=>'<div class="chip" data-edit="reasons/'+x.id+'">'+(((data.settings.find(s=>s.id==="home")||{}).reasonId)===x.id?"\ud83d\udccc ":"")+esc(x.text)+'</div>').join("")+'</div>';
   }else if(k==="clock"){
-    h='<div class="cp"><div class="bt">'+now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+'</div><div class="bd">'+now.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})+'</div><div class="rw">'+chips(srt(data.events.filter(e=>e.date===today)))+'</div></div>';
+    h='<div class="cp"><div class="bt">'+now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+'</div><div class="bd">'+now.toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"})+'</div><div class="rw">'+chips(srt(data.events.filter(e=>e.date===today)))+'</div></div>';
   }
   if(pgK!==k)return;
   $("pgTtl").textContent=k==="events"?(wkOff===0?"This Week":wkOff===1?"Next Week":wkOff===-1?"Last Week":"Calendar"):TT[k];$("pgBody").innerHTML=h;
