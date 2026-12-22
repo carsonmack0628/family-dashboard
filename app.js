@@ -4,8 +4,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let db=null,data={events:[],reasons:[],chores:[],shop:[],settings:[]},rIdx=null;var pgK=null,wkOff=0;
 
+// Display large clock digits with a compact AM/PM suffix when the locale uses one.
+const clockFormatter=new Intl.DateTimeFormat([], {hour:"numeric",minute:"2-digit"});
+function clockTimeHTML(n){
+  return clockFormatter.formatToParts(n).map(p=>p.type==="dayPeriod"?'<span class="clock-period">'+esc(p.value)+'</span>':esc(p.value)).join("");
+}
 let renderedDay=null;
-function tick(){const n=new Date();$("date").textContent=n.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});$("time").textContent=n.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});if(renderedDay!==iso(n)){renderedDay=iso(n);rIdx=null;renderAll()}else if(pgK==="clock")drawPage()}
+function tick(){const n=new Date();$("date").textContent=n.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});$("time").innerHTML=clockTimeHTML(n);if(renderedDay!==iso(n)){renderedDay=iso(n);rIdx=null;renderAll()}else if(pgK==="clock")drawPage()}
 
 
 function fmtTime(t){if(!t)return"All day";const[h,m]=t.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}

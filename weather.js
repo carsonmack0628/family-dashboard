@@ -48,9 +48,12 @@ async function getWeather(force=false){
 }
 function displayCurrent(w,stale=false){
   draw(w.current);
-  const note=document.createElement("div");note.className="wx-source";
-  note.textContent=(stale?"Saved weather · ":"")+"Open-Meteo";
-  $("wx").append(note);
+  // Provider attribution is available on the expanded forecast.
+  if(stale){
+    const note=document.createElement("div");note.className="wx-source";
+    note.textContent="Saved weather";
+    $("wx").append(note);
+  }
 }
 async function weather(){
   const c=cachedWeather();

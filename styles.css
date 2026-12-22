@@ -215,3 +215,29 @@ button.hd:active,li.drag button.hd{cursor:grabbing;background:var(--bg)}
   touch-action:pan-y pinch-zoom;
 }
 #calendarCard .wk,#calendarCard h2{user-select:none;-webkit-user-select:none}
+
+/* Make the home clock larger, borrowing a little height from the weather card. */
+@media (orientation:landscape) and (min-width:521px){
+  .grid{grid-template-rows:minmax(0,.65fr) minmax(0,.75fr) minmax(0,1.3fr)}
+}
+@media (orientation:landscape) and (max-aspect-ratio:3/2) and (min-width:521px){
+  .grid{grid-template-rows:minmax(0,.70fr) minmax(0,.80fr) minmax(0,1.25fr)}
+}
+@media (orientation:portrait) and (min-width:521px){
+  .grid{grid-template-rows:minmax(0,.68fr) minmax(0,.77fr) minmax(0,1fr) minmax(0,.6fr)}
+}
+#clockCard{container-type:inline-size}
+#time{
+  font-size:3rem;
+  font-size:min(3.6rem,28cqw);
+  font-weight:650;
+  line-height:1.06;
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#time .clock-period{font-size:.42em;letter-spacing:0;font-weight:600}
+#wxCard .wx{column-gap:8px;row-gap:5px}
+#wxCard .wx .big{font-size:3.5rem}
+#wxCard .wx .tmp{font-size:3.3rem}
+@media (max-width:520px){#clockCard{min-height:150px}}
