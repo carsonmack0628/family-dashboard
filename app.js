@@ -17,7 +17,7 @@ function renderWeekGrid(){
     const d=new Date(st);d.setDate(st.getDate()+i);const k=iso(d);
     const evs=data.events.filter(e=>e.date===k).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     if(evs.length)any=true;
-    h+='<div class="wc'+(evs.length?"":" empty")+(k===today?" today":"")+'"><div class="wch"><span class="wdw">'+d.toLocaleDateString([], {weekday:"short"})+'</span><span class="wdn">'+d.getDate()+'</span></div><div class="wcb">'+evs.map(e=>'<div class="wev'+(e.done?" done":"")+'" data-edit="events/'+e.id+'"><b><input type="checkbox" data-tog="events/'+e.id+'" '+(e.done?"checked":"")+'>'+(e.time?fmtTime(e.time):"All day")+'</b><span>'+esc(e.title)+'</span><button class="x" data-del="events/'+e.id+'">×</button></div>').join("")+'</div></div>';
+    h+='<div class="wc'+(evs.length?"":" empty")+(k===today?" today":"")+'"><div class="wch"><span class="wdw">'+d.toLocaleDateString([], {weekday:"short"})+'</span><span class="wdn">'+d.getDate()+'</span></div><div class="wcb">'+evs.map(e=>'<div class="wev'+(e.done?" done":"")+'" data-edit="events/'+e.id+'"><b>'+(e.time?fmtTime(e.time):"All day")+'</b><span>'+esc(e.title)+'</span><button class="x" data-del="events/'+e.id+'">×</button></div>').join("")+'</div></div>';
   }
   $("events").innerHTML=h+'</div>'+(any?"":'<div class="mut wkNone">'+(wkOff===0?"No events this week yet.":"No events scheduled.")+'</div>');
   const hh=document.querySelector(".grid>.card:first-child h2");
@@ -114,7 +114,7 @@ function closeEd(){edP=null;edArm=false;$("edDel").textContent="Delete";$("ed").
 function openEd(path){
   const p=path.split("/"),c=p[0];if(c==="reasons"&&!ownC)return;const it=(data[c]||[]).find(x=>x.id===p[1]);if(!it)return;
   edP=path;edArm=false;$("edDel").textContent="Delete";let t,f;
-  if(c==="events"){t="Edit Event";f='<input id="eF1" placeholder="Title" value="'+esc(it.title)+'"><input id="eF2" type="date" value="'+esc(it.date)+'"><input id="eF3" type="time" value="'+esc(it.time||"")+'">'}
+  if(c==="events"){t="Edit Event";f='<input id="eF1" placeholder="Title" value="'+esc(it.title)+'"><input id="eF2" type="date" value="'+esc(it.date)+'"><input id="eF3" type="time" value="'+esc(it.time||"")+'"><button type="button" class="b g" id="edComplete" data-complete="'+(it.done?"false":"true")+'">'+(it.done?"Mark incomplete":"Mark complete")+'</button>'}
   else if(c==="chores"){t="Edit To-Do";const w=it.who==="Partner"?"Jamie":(it.who||"Anyone");f='<input id="eF1" value="'+esc(it.text)+'"><select id="eF2">'+["Carson","Jamie","Anyone"].map(o=>'<option'+(o===w?" selected":"")+'>'+o+'</option>').join("")+'</select>'}
   else if(c==="shop"){t="Edit Item";f='<input id="eF1" value="'+esc(it.text)+'">'}
   else{t="Edit Reason";const s=data.settings.find(x=>x.id==="home"),pn=s&&s.reasonId===it.id;f='<input id="eF1" value="'+esc(it.text)+'"><button class="b g" id="edPin">'+(pn?"Stop Showing on Home Page":"Show on Home Page")+'</button>'}
@@ -134,12 +134,21 @@ $("edDel").onclick=async()=>{
 };
 $("edCan").onclick=closeEd;
 $("edF").addEventListener("click",async e=>{
-  if(e.target.id!=="edPin"||!db||!edP)return;
+  if(!db||!edP)return;
+  if(e.target.id==="edComplete"&&edP.startsWith("events/")){
+    const path=edP,btn=e.target,done=btn.dataset.complete==="true";
+    if(btn.disabled)return;
+    btn.disabled=true;
+    try{if(await db.doc(path).update({done})&&edP===path)closeEd()}
+    finally{btn.disabled=false}
+    return;
+  }
+  if(e.target.id!=="edPin")return;
   const id=edP.split("/")[1],s=data.settings.find(x=>x.id==="home"),pn=s&&s.reasonId===id;
   const path=edP;if(await db.doc("settings/home").set({reasonId:pn?null:id})&&edP===path)closeEd();
 });
 $("ed").addEventListener("click",e=>{if(e.target.id==="ed")closeEd()});
-$("edF").addEventListener("keydown",e=>{if(e.key==="Enter")$("edSave").click()});
+$("edF").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT")$("edSave").click()});
 document.addEventListener("click",e=>{
   if(sw){e.stopPropagation();e.preventDefault();return}
   const t=e.target.closest("[data-edit]");
@@ -151,7 +160,7 @@ let ownC=false;
 async function isOwner(){return ownC}
 const TT={events:"This Week",reason:"Reason I Like You",chores:"To-Do List",shop:"Shopping List",clock:"Today"};
 const srt=a=>a.slice().sort((x,y)=>(x.time||"").localeCompare(y.time||""));
-const chips=l=>l.length?l.map(e=>'<div class="chip'+(e.done?" done":"")+'" data-edit="events/'+e.id+'"><input type="checkbox" data-tog="events/'+e.id+'" '+(e.done?"checked":"")+'><b>'+fmtTime(e.time)+'</b> <span class="tt">'+esc(e.title)+'</span></div>').join(""):'<span class="mut">Nothing scheduled</span>';
+const chips=l=>l.length?l.map(e=>'<div class="chip'+(e.done?" done":"")+'" data-edit="events/'+e.id+'"><b>'+fmtTime(e.time)+'</b> <span class="tt">'+esc(e.title)+'</span></div>').join(""):'<span class="mut">Nothing scheduled</span>';
 const row=(c,k)=>'<li data-id="'+c.id+'" class="'+(c.done?"done":"")+'"><input type="checkbox" data-tog="'+k+'/'+c.id+'" '+(c.done?"checked":"")+'><span class="t" data-edit="'+k+'/'+c.id+'">'+esc(c.text)+'</span>'+(k==="chores"?'<span class="hd" aria-label="Drag to reorder">≡</span>':"")+'<button class="x" data-del="'+k+'/'+c.id+'">×</button></li>';
 async function drawPage(){
   const k=pgK;if(!k)return;let h="";
