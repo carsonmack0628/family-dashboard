@@ -200,3 +200,18 @@ li.drag{position:relative;z-index:5;background:var(--card);box-shadow:0 8px 24px
 .week-nav{display:flex;align-items:center;justify-content:center;gap:8px;flex:none}.week-nav .b{padding:7px 14px}
 
 #wx .wx-source{margin:2px 0 0!important}
+
+/* Compact home-page reorder handles leave more room for list text. */
+button.hd{border:0;background:transparent;color:var(--mut);font:inherit;font-size:1.4rem;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:1.6rem;min-height:1.6rem;padding:4px;border-radius:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+button.hd:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.hd:active,li.drag button.hd{cursor:grabbing;background:var(--bg)}
+#chores li,#shop li{gap:5px}
+#chores li .x,#shop li .x{flex:none;padding:4px 5px;font-size:1.4rem}
+#chores .who{padding:2px 5px;white-space:nowrap}
+
+/* Allow sideways week gestures without blocking vertical scrolling in a day. */
+#calendarCard,#calendarCard #events,#calendarCard .wk,#calendarCard .wcb{
+  touch-action:pan-y;
+  touch-action:pan-y pinch-zoom;
+}
+#calendarCard .wk,#calendarCard h2{user-select:none;-webkit-user-select:none}

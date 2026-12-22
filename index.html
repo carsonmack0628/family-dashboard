@@ -14,11 +14,11 @@
 <link rel="icon" href="./icons/icon-192.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
 <div class="grid" id="dashboard" inert aria-hidden="true">
-  <section class="card wide"><h2>This Week</h2><div id="events"></div>
+  <section class="card wide" id="calendarCard"><h2>This Week</h2><div id="events"></div>
     <div class="add"><input id="eDate" type="date"><input id="eTime" type="time"><input id="eTitle" placeholder="Appointment or event" style="flex:3"><button class="b" id="eAdd">Add</button></div>
   </section>
   <section class="card" id="wxCard"><div id="wx" class="mut">Loading…</div></section>
@@ -59,7 +59,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 <script src="./weather.js"></script>
-<script src="./app.js"></script>
-<script src="./database.js"></script>
+<script src="./app.js?v=4"></script>
+<script src="./database.js?v=4"></script>
 </body>
 </html>

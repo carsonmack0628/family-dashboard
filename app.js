@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-let db=null,data={events:[],reasons:[],chores:[],shop:[],settings:[]},rIdx=null;var pgK=null,wkOff=0,sw=false;
+let db=null,data={events:[],reasons:[],chores:[],shop:[],settings:[]},rIdx=null;var pgK=null,wkOff=0;
 
 let renderedDay=null;
 function tick(){const n=new Date();$("date").textContent=n.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});$("time").textContent=n.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});if(renderedDay!==iso(n)){renderedDay=iso(n);rIdx=null;renderAll()}else if(pgK==="clock")drawPage()}
@@ -24,11 +24,67 @@ function renderWeekGrid(){
   if(hh){const e2=new Date(st);e2.setDate(st.getDate()+6);hh.textContent=wkOff===0?"This Week":wkOff===1?"Next Week":wkOff===-1?"Last Week":st.toLocaleDateString([], {month:"short",day:"numeric"})+" \u2013 "+e2.toLocaleDateString([], {month:"short",day:"numeric"})}
 }
 function renderEvents(){return renderWeekGrid()}
+function calendarDefaultDate(){
+  const now=new Date();
+  return iso(new Date(now.getFullYear(),now.getMonth(),wkOff===0?now.getDate():now.getDate()-now.getDay()+7*wkOff));
+}
+function setCalendarWeek(offset){
+  wkOff=offset;
+  $("eDate").value=calendarDefaultDate();
+  if(pgK==="events"){
+    const field=$("pA1");if(field)field.value=calendarDefaultDate();
+    drawPage();
+  }
+  renderEvents();
+}
+/* Horizontal calendar swipe. Keep vertical scrolling and ordinary taps intact. */
+const calendarCard=$("calendarCard")||document.querySelector(".grid>.card:first-child");
+let calendarGesture=null,calendarClickBlock=0;
+function calendarSwipeAxis(g,x,y){
+  const dx=x-g.x,dy=y-g.y;
+  if(g.axis)return g.axis;
+  if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3)return "x";
+  if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.3)return "y";
+  return null;
+}
+calendarCard.addEventListener("pointerdown",e=>{
+  if(e.isPrimary===false){
+    calendarGesture=null;return;
+  }
+  calendarClickBlock=0;
+  if(!db||e.button!==0||e.target.closest("button,input,select,textarea,.add")){calendarGesture=null;return}
+  calendarGesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};
+});
+document.addEventListener("pointermove",e=>{
+  const g=calendarGesture;
+  if(!g||e.pointerId!==g.id)return;
+  const axis=calendarSwipeAxis(g,e.clientX,e.clientY);
+  if(axis==="x"&&g.axis!==axis){
+    try{calendarCard.setPointerCapture(e.pointerId)}catch(x){}
+  }
+  g.axis=axis;
+  if(axis==="x"&&e.cancelable)e.preventDefault();
+},{passive:false});
+function finishCalendarSwipe(e){
+  const g=calendarGesture;
+  if(!g||g.id!==e.pointerId)return;
+  calendarGesture=null;
+  if(e.type==="pointercancel"||!db)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  const axis=calendarSwipeAxis(g,e.clientX,e.clientY);
+  if(axis!=="x")return;
+  calendarClickBlock=Date.now()+650;
+  if(e.cancelable)e.preventDefault();
+  if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.15)setCalendarWeek(wkOff+(dx<0?1:-1));
+}
+document.addEventListener("pointerup",finishCalendarSwipe);
+document.addEventListener("pointercancel",finishCalendarSwipe);
+
 function renderList(id,coll,fn){
   $(id).innerHTML=data[coll].map(fn).join("")||'<li class="mut">Nothing here yet</li>';
 }
-function renderChores(){renderList("chores","chores",c=>'<li class="'+(c.done?"done":"")+'"><input type="checkbox" data-tog="chores/'+c.id+'" '+(c.done?"checked":"")+'><span class="t" data-edit="chores/'+c.id+'">'+esc(c.text)+'</span><span class="who">'+esc(c.who||"Anyone")+'</span><button class="x" data-del="chores/'+c.id+'">×</button></li>')}
-function renderShop(){renderList("shop","shop",c=>'<li class="'+(c.done?"done":"")+'"><input type="checkbox" data-tog="shop/'+c.id+'" '+(c.done?"checked":"")+'><span class="t" data-edit="shop/'+c.id+'">'+esc(c.text)+'</span><button class="x" data-del="shop/'+c.id+'">×</button></li>')}
+function renderChores(){renderList("chores","chores",c=>'<li data-list="chores" data-id="'+c.id+'" class="'+(c.done?"done":"")+'"><input type="checkbox" data-tog="chores/'+c.id+'" '+(c.done?"checked":"")+'><span class="t" data-edit="chores/'+c.id+'">'+esc(c.text)+'</span><span class="who">'+esc(c.who||"Anyone")+'</span>'+dragHandle(c.text)+'<button class="x" data-del="chores/'+c.id+'">×</button></li>')}
+function renderShop(){renderList("shop","shop",c=>'<li data-list="shop" data-id="'+c.id+'" class="'+(c.done?"done":"")+'"><input type="checkbox" data-tog="shop/'+c.id+'" '+(c.done?"checked":"")+'><span class="t" data-edit="shop/'+c.id+'">'+esc(c.text)+'</span>'+dragHandle(c.text)+'<button class="x" data-del="shop/'+c.id+'">×</button></li>')}
 function shown(){const r=data.reasons,s=data.settings.find(x=>x.id==="home"),p=s&&r.find(x=>x.id===s.reasonId);return p||r[rIdx]}
 function renderReason(){
   const r=data.reasons;if(!r.length){$("reason").textContent="Add your first reason below ♥";return}
@@ -85,28 +141,106 @@ async function delItem(path){
   if(it){const o=Object.assign({},it);delete o.id;toast("Deleted",()=>db.doc(path).set(o))}
   return true;
 }
-/* Reorder to-dos: drag the handle on the To-Do List page */
-var drag=null;
+/* Reorder home-page lists and the expanded To-Do List. */
+var drag=null, reorderBusy=false;
 const ordOf=x=>x.order==null?1e9:x.order;
+const orderCompare=(a,b)=>ordOf(a)-ordOf(b)||(a.created||0)-(b.created||0)||a.id.localeCompare(b.id);
+function dragHandle(text){
+  return '<button type="button" class="hd" title="Drag to reorder; use up/down arrow keys" aria-label="Reorder '+esc(text)+'">≡</button>';
+}
+function listRows(ul){return Array.from(ul.children).filter(li=>li.dataset.id)}
+function scrollParent(ul){
+  for(let node=ul;node&&node!==document.body;node=node.parentElement){
+    if(node.scrollHeight>node.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(node).overflowY))return node
+  }
+  return document.scrollingElement||ul;
+}
+function moveDrag(d){
+  d.li.style.transform="translateY("+(d.y-d.y0+d.scroller.scrollTop-d.scroll0)+"px)";
+}
+function scrollDrag(){
+  if(!drag)return;
+  const d=drag,el=d.scroller;
+  const rect=el===document.scrollingElement?{top:0,bottom:window.innerHeight}:el.getBoundingClientRect();
+  const edge=32,max=el.scrollHeight-el.clientHeight;
+  if(d.y<rect.top+edge&&el.scrollTop>0)el.scrollTop=Math.max(0,el.scrollTop-12);
+  else if(d.y>rect.bottom-edge&&el.scrollTop<max)el.scrollTop=Math.min(max,el.scrollTop+12);
+  moveDrag(d);
+}
+function cancelDrag(){
+  if(!drag)return;
+  const d=drag;drag=null;
+  clearInterval(d.timer);d.li.classList.remove("drag");d.li.style.transform="";
+}
 document.addEventListener("pointerdown",e=>{
-  const h=e.target.closest(".hd");if(!h||!db)return;
-  const li=h.closest("li");drag={li:li,ul:li.parentNode,y0:e.clientY};
-  li.classList.add("drag");try{h.setPointerCapture(e.pointerId)}catch(x){}
+  const h=e.target.closest(".hd");if(!h||!db||drag||reorderBusy||e.button!==0)return;
+  const li=h.closest("li"),kind=li?.dataset.list;
+  if(!li||!["chores","shop"].includes(kind))return;
+  const ul=li.parentNode,scroller=scrollParent(ul);
+  drag={li,ul,kind,scroller,scroll0:scroller.scrollTop,y0:e.clientY,y:e.clientY,pointerId:e.pointerId};
+  li.classList.add("drag");e.preventDefault();
+  try{h.setPointerCapture(e.pointerId)}catch(x){}
+  drag.timer=setInterval(scrollDrag,40);
 });
-document.addEventListener("pointermove",e=>{if(drag)drag.li.style.transform="translateY("+(e.clientY-drag.y0)+"px)"});
-function endDrag(){
-  if(!drag)return;const d=drag;drag=null;if(!db)return;
+document.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  drag.y=e.clientY;moveDrag(drag)
+});
+/* Merge the visible reordered group into the shared collection's existing order.
+   This keeps tasks in the other people's groups in their original relative positions. */
+function mergedListOrder(kind,orderedIds){
+  const all=data[kind].slice().sort(orderCompare),byId=new Set(all.map(x=>x.id));
+  const visible=orderedIds.filter(id=>byId.has(id)),subset=new Set(visible);
+  if(visible.length!==subset.size)return all.map(x=>x.id);
+  let p=0;return all.map(x=>subset.has(x.id)?visible[p++]:x.id);
+}
+async function persistListOrder(kind,orderedIds){
+  if(!db||reorderBusy||!["chores","shop"].includes(kind))return false;
+  const all=data[kind].slice().sort(orderCompare);
+  const ids=mergedListOrder(kind,orderedIds);
+  if(ids.every((id,i)=>id===all[i].id))return true;
+  const byId=new Map(all.map(x=>[x.id,x])),activeDb=db;
+  reorderBusy=true;
+  try{
+    const writes=ids.map((id,i)=>({id,i,item:byId.get(id)}))
+      .filter(x=>x.item&&x.item.order!==x.i)
+      .map(x=>activeDb.doc(kind+"/"+x.id).update({order:x.i}));
+    const results=await Promise.all(writes);
+    return results.every(Boolean)
+  }finally{reorderBusy=false}
+}
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  const d=drag,kind=d.kind;
+  if(e.type==="pointercancel"||!db){cancelDrag();return}
+  d.y=e.clientY;moveDrag(d);
   const r=d.li.getBoundingClientRect(),mid=r.top+r.height/2;
-  d.li.classList.remove("drag");d.li.style.transform="";
-  const lis=Array.prototype.slice.call(d.ul.children),colIds=lis.filter(x=>x.dataset.id).map(x=>x.dataset.id),others=lis.filter(x=>x!==d.li&&x.dataset.id);
+  const others=listRows(d.ul).filter(x=>x!==d.li);
   let idx=others.length;
   for(let i=0;i<others.length;i++){const b=others[i].getBoundingClientRect();if(mid<b.top+b.height/2){idx=i;break}}
-  const newCol=others.map(x=>x.dataset.id);newCol.splice(idx,0,d.li.dataset.id);
-  const set=new Set(colIds),all=data.chores.slice().sort((a,b)=>ordOf(a)-ordOf(b)||(a.created||0)-(b.created||0));
-  let k=0;const res=all.map(x=>set.has(x.id)?newCol[k++]:x.id);
-  res.forEach((id,i)=>{const it=data.chores.find(x=>x.id===id);if(it&&it.order!==i)db.doc("chores/"+id).update({order:i})});
+  const newIds=others.map(x=>x.dataset.id);newIds.splice(idx,0,d.li.dataset.id);
+  const previousIds=listRows(d.ul).map(x=>x.dataset.id);
+  cancelDrag();
+  if(newIds.every((id,i)=>id===previousIds[i]))return;
+  // Reposition the same DOM row immediately; waiting for sync would look jumpy.
+  d.ul.insertBefore(d.li,others[idx]||null);
+  persistListOrder(kind,newIds)
 }
-document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
+document.addEventListener("pointerup",endDrag);
+document.addEventListener("pointercancel",endDrag);
+// Arrow keys on the handle provide a keyboard alternative to dragging.
+document.addEventListener("keydown",e=>{
+  const h=e.target.closest?.(".hd");
+  if(!h||!db||reorderBusy||drag||!["ArrowUp","ArrowDown"].includes(e.key))return;
+  const li=h.closest("li"),kind=li?.dataset.list;
+  if(!li||!["chores","shop"].includes(kind))return;
+  e.preventDefault();
+  const ul=li.parentNode,rows=listRows(ul),i=rows.indexOf(li),j=i+(e.key==="ArrowUp"?-1:1);
+  if(j<0||j>=rows.length)return;
+  const newIds=rows.map(x=>x.dataset.id);[newIds[i],newIds[j]]=[newIds[j],newIds[i]];
+  ul.insertBefore(li,j<i?rows[j]:rows[j].nextSibling);
+  h.focus();persistListOrder(kind,newIds)
+});
 
 /* Edit an item: tap it */
 var edP=null,edArm=false;
@@ -150,7 +284,9 @@ $("edF").addEventListener("click",async e=>{
 $("ed").addEventListener("click",e=>{if(e.target.id==="ed")closeEd()});
 $("edF").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT")$("edSave").click()});
 document.addEventListener("click",e=>{
-  if(sw){e.stopPropagation();e.preventDefault();return}
+  if(Date.now()<calendarClickBlock&&calendarCard.contains(e.target)){
+    calendarClickBlock=0;e.stopPropagation();e.preventDefault();return
+  }
   const t=e.target.closest("[data-edit]");
   if(t&&!e.target.closest("button,input")){e.stopPropagation();openEd(t.dataset.edit)}
 },true);
@@ -161,7 +297,7 @@ async function isOwner(){return ownC}
 const TT={events:"This Week",reason:"Reason I Like You",chores:"To-Do List",shop:"Shopping List",clock:"Today"};
 const srt=a=>a.slice().sort((x,y)=>(x.time||"").localeCompare(y.time||""));
 const chips=l=>l.length?l.map(e=>'<div class="chip'+(e.done?" done":"")+'" data-edit="events/'+e.id+'"><b>'+fmtTime(e.time)+'</b> <span class="tt">'+esc(e.title)+'</span></div>').join(""):'<span class="mut">Nothing scheduled</span>';
-const row=(c,k)=>'<li data-id="'+c.id+'" class="'+(c.done?"done":"")+'"><input type="checkbox" data-tog="'+k+'/'+c.id+'" '+(c.done?"checked":"")+'><span class="t" data-edit="'+k+'/'+c.id+'">'+esc(c.text)+'</span>'+(k==="chores"?'<span class="hd" aria-label="Drag to reorder">≡</span>':"")+'<button class="x" data-del="'+k+'/'+c.id+'">×</button></li>';
+const row=(c,k)=>'<li data-list="'+k+'" data-id="'+c.id+'" class="'+(c.done?"done":"")+'"><input type="checkbox" data-tog="'+k+'/'+c.id+'" '+(c.done?"checked":"")+'><span class="t" data-edit="'+k+'/'+c.id+'">'+esc(c.text)+'</span>'+(k==="chores"?dragHandle(c.text):"")+'<button class="x" data-del="'+k+'/'+c.id+'">×</button></li>';
 async function drawPage(){
   const k=pgK;if(!k)return;let h="";
   const now=new Date(),today=iso(now);
@@ -188,20 +324,17 @@ async function drawPage(){
     h='<div class="cp"><div class="bt">'+now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+'</div><div class="bd">'+now.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})+'</div><div class="rw">'+chips(srt(data.events.filter(e=>e.date===today)))+'</div></div>';
   }
   if(pgK!==k)return;
-  $("pgTtl").textContent=TT[k];$("pgBody").innerHTML=h;
+  $("pgTtl").textContent=k==="events"?(wkOff===0?"This Week":wkOff===1?"Next Week":wkOff===-1?"Last Week":"Calendar"):TT[k];$("pgBody").innerHTML=h;
 }
 $("pgBody").addEventListener("click",e=>{
   if(pgK!=="events")return;
-  if(e.target.id==="prevWeek")wkOff--;
-  else if(e.target.id==="nextWeek")wkOff++;
-  else if(e.target.id==="todayWeek")wkOff=0;
-  else return;
-  const dateField=$("pA1");if(dateField){const now=new Date();dateField.value=iso(new Date(now.getFullYear(),now.getMonth(),wkOff===0?now.getDate():now.getDate()-now.getDay()+7*wkOff))}
-  renderEvents();drawPage();
+  if(e.target.id==="prevWeek")setCalendarWeek(wkOff-1);
+  else if(e.target.id==="nextWeek")setCalendarWeek(wkOff+1);
+  else if(e.target.id==="todayWeek")setCalendarWeek(0);
 });
 function setAdd(k){
   let h="";
-  if(k==="events")h='<input id="pA1" type="date" value="'+iso(new Date())+'"><input id="pA2" type="time"><input id="pA3" placeholder="Appointment or event" style="flex:3"><button class="b" id="pAdd">Add</button>';
+  if(k==="events")h='<input id="pA1" type="date" value="'+calendarDefaultDate()+'"><input id="pA2" type="time"><input id="pA3" placeholder="Appointment or event" style="flex:3"><button class="b" id="pAdd">Add</button>';
   else if(k==="chores")h='<input id="pA1" placeholder="New to-do" style="flex:3"><select id="pA2"><option>Carson</option><option>Jamie</option><option>Anyone</option></select><button class="b" id="pAdd">Add</button><button class="b g" id="pUnc">Uncheck all</button>';
   else if(k==="shop")h='<input id="pA1" placeholder="Add item" style="flex:3"><button class="b" id="pAdd">Add</button><button class="b g" id="pClr">Clear checked</button>';
   else if(k==="reason"){isOwner().then(o=>{if(o&&pgK==="reason")$("pgAdd").innerHTML='<input id="pA1" placeholder="Why I like you\u2026" style="flex:3"><button class="b" id="pAdd">Add</button>'})}

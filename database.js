@@ -34,7 +34,7 @@
     notice("Offline or unable to sync. Changes need an internet connection.",true);
   }
   function clearUI(){
-    data=Object.fromEntries(COLLECTIONS.map(k=>[k,[]])); drag=null; rIdx=null; ownC=false; wkOff=0; db=null; pgK=null;
+    data=Object.fromEntries(COLLECTIONS.map(k=>[k,[]])); cancelDrag(); rIdx=null; ownC=false; wkOff=0; db=null; pgK=null;
     $("pg").classList.remove("open","edit"); $("wxPage").classList.remove("open"); closeEd();
     $("toast").classList.remove("show"); undoFn=null;
     document.querySelectorAll(".card.edit").forEach(c=>c.classList.remove("edit"));
@@ -92,10 +92,10 @@
       if(serialized!==previousRows||beforeOwner!==ownC||!initialized){
         const next=Object.fromEntries(COLLECTIONS.map(k=>[k,[]]));
         for(const r of rows)if(next[r.kind])next[r.kind].push(translate(r));
-        for(const c of COLLECTIONS)next[c].sort((a,b)=>(c==="chores"?ordOf(a)-ordOf(b):0)||(a.created||0)-(b.created||0)||a.id.localeCompare(b.id));
-        data=next;previousRows=drag?"":serialized;
+        for(const c of COLLECTIONS)next[c].sort((a,b)=>((c==="chores"||c==="shop")?orderCompare(a,b):((a.created||0)-(b.created||0)||a.id.localeCompare(b.id))));
+        data=next;previousRows=(drag||reorderBusy)?"":serialized;
         // Avoid rerendering a list while a pointer drag is in flight.
-        if(!drag)renderAll();else pendingSync=true;
+        if(!drag&&!reorderBusy)renderAll();else pendingSync=true;
         if(beforeOwner&&!ownC){closeEd();$("rH").closest(".card").classList.remove("edit");if(pgK==="reason")setAdd("reason")}
       }
       if(!initialized){initialized=true;db=adapter;showDashboard()}
@@ -113,7 +113,7 @@
   }
   function scheduleSync(delay=200){
     clearTimeout(timer);timer=setTimeout(()=>{
-      if(drag){scheduleSync(300);return}
+      if(drag||reorderBusy){scheduleSync(300);return}
       refresh();
     },delay);
   }
