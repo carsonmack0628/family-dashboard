@@ -240,7 +240,6 @@ button.hd:active,li.drag button.hd{cursor:grabbing;background:var(--bg)}
 }
 #time .clock-period{font-size:.42em;letter-spacing:0;font-weight:600}
 #wxCard .wx{column-gap:8px;row-gap:5px}
-#wxCard .wx .big{font-size:3.5rem}
 #wxCard .wx .tmp{font-size:3.3rem}
 @media (max-width:520px){#clockCard{min-height:150px}}
 
@@ -294,4 +293,19 @@ li input[type="checkbox"]:focus-visible{outline:2px solid var(--acc);outline-off
 #wxCard{container-type:inline-size;--weather-gutter:20px;padding-inline:var(--weather-gutter)}
 #wxCard .wx{grid-template-columns:max-content minmax(0,1fr);column-gap:0}
 #wxCard .wx .tmp{font-size:3.3rem;font-size:min(3.3rem,34cqw);justify-self:start}
-#wxCard .wx .big{justify-self:center;text-align:center;transform:translateX(calc(var(--weather-gutter) / 2));font-size:3.5rem;font-size:min(3.5rem,30cqw)}
+#wxCard .wx .big{
+  display:flex;align-items:center;justify-content:center;justify-self:stretch;
+  container-type:inline-size;text-align:center;min-width:0;
+  transform:translateX(calc(var(--weather-gutter) / 2));
+  font-size:inherit;line-height:1;
+}
+#wxCard .wx-icon{
+  display:block;flex:none;line-height:1;
+  font-size:4.5rem;
+  font-size:min(4.8rem,90cqw,12.5vh);
+}
+
+/* The home clock is clean; account and sync controls live in Today. */
+#pgHead #accountButton{margin-inline-start:auto;flex:none}
+#pgHead #accountButton[hidden]{display:none}
+

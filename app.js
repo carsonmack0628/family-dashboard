@@ -186,7 +186,7 @@ for(const [kind,prefix] of [["shop","s"],["ideas","i"]]){
 
 function draw(w){
   const n=Number;
-  $("wx").innerHTML='<div class="wx"><div class="big">'+esc(w.emoji||"")+'</div><div><div class="tmp">'+esc(Math.round(n(w.temp)))+'°</div><div>'+esc(w.cond||"")+'</div><div class="mut">H '+esc(Math.round(n(w.hi)))+'° · L '+esc(Math.round(n(w.lo)))+'°</div></div></div>';
+  $("wx").innerHTML='<div class="wx"><div class="big" aria-hidden="true"><span class="wx-icon">'+esc(w.emoji||"")+'</span></div><div><div class="tmp">'+esc(Math.round(n(w.temp)))+'°</div><div>'+esc(w.cond||"")+'</div><div class="mut">H '+esc(Math.round(n(w.hi)))+'° · L '+esc(Math.round(n(w.lo)))+'°</div></div></div>';
 }
 /* Undo toast + delete */
 var toastT=null,undoFn=null;
@@ -397,8 +397,8 @@ function setAdd(k){
   else if(k==="reason"){isOwner().then(o=>{if(o&&pgK==="reason")$("pgAdd").innerHTML='<input id="pA1" placeholder="Why I like you\u2026" style="flex:3"><button class="b" id="pAdd">Add</button>'})}
   $("pgAdd").innerHTML=h;
 }
-function openPg(k){pgK=k;$("pg").classList.remove("edit");setAdd(k);$("pg").classList.add("open");drawPage()}
-$("pgBack").onclick=()=>{pgK=null;$("pg").classList.remove("edit","open")};
+function openPg(k){pgK=k;$("accountButton").hidden=k!=="clock";$("pg").classList.remove("edit");setAdd(k);$("pg").classList.add("open");drawPage()}
+$("pgBack").onclick=()=>{pgK=null;$("accountButton").hidden=true;$("pg").classList.remove("edit","open")};
 $("pgAdd").addEventListener("click",async e=>{
   const t=e.target;if(!db)return;
   const v=i=>{const el=$("pA"+i);return el?el.value.trim():""};

@@ -35,7 +35,7 @@
   }
   function clearUI(){
     data=Object.fromEntries(COLLECTIONS.map(k=>[k,[]])); cancelDrag(); rIdx=null; ownC=false; wkOff=0; db=null; pgK=null;
-    $("pg").classList.remove("open","edit"); $("wxPage").classList.remove("open"); closeEd();
+    ACCOUNT.hidden=true; $("pg").classList.remove("open","edit"); $("wxPage").classList.remove("open"); closeEd();
     $("toast").classList.remove("show"); undoFn=null;
     document.querySelectorAll(".card.edit").forEach(c=>c.classList.remove("edit"));
     ["eTitle","eTime","rText","cText","sText","iText","pA1","pA2","pA3"].forEach(id=>{const x=$(id);if(x&&x.tagName==="INPUT")x.value=""});

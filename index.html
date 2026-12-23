@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon-dark.png?v=10" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="./styles.css?v=9">
+<link rel="stylesheet" href="./styles.css?v=11">
 </head>
 <body>
 <div class="grid" id="dashboard" inert aria-hidden="true">
@@ -39,10 +39,10 @@
   <section class="card" id="ideasCard"><h2>Activity Ideas</h2><ul id="ideas" aria-label="Activity Ideas"></ul>
     <div class="add"><input id="iText" placeholder="Add activity" style="flex:3"><button class="b" id="iAdd">Add</button><button class="b g" id="iClear">Clear checked</button></div>
   </section>
-  <section class="card" id="clockCard"><div id="time"></div><div id="date"></div><button class="xp" id="accountButton" type="button" aria-label="Account and sync status" title="Account and sync status"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button></section>
+  <section class="card" id="clockCard"><div id="time"></div><div id="date"></div></section>
 </div>
 <div id="wxPage"><div id="wxHead"><button class="b" id="wxBack">← Back</button><div class="ttl">This Week's Weather</div></div><div id="wxDays"></div><div class="wx-source">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · rounded for display</div></div>
-<div id="pg"><div id="pgHead"><button class="b" id="pgBack">← Back</button><div class="ttl" id="pgTtl"></div></div><div id="pgBody"></div><div class="add" id="pgAdd"></div></div>
+<div id="pg"><div id="pgHead"><button class="b" id="pgBack">← Back</button><div class="ttl" id="pgTtl"></div><button class="b g" id="accountButton" type="button" aria-label="Account and sync status" title="Account and sync status" hidden>Account</button></div><div id="pgBody"></div><div class="add" id="pgAdd"></div></div>
 <div id="ed"><div id="edBox"><div class="ttl" id="edT"></div><div id="edF"></div><div class="edb"><button class="b g" id="edDel">Delete</button><span style="flex:1"></span><button class="b g" id="edCan">Cancel</button><button class="b" id="edSave">Save</button></div></div></div>
 <div id="toast"></div>
 <div id="authScreen" role="dialog" aria-modal="true" aria-label="Sign in to Family Dashboard">
@@ -65,8 +65,8 @@
 <div id="syncNotice" role="status" aria-live="polite" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
-<script src="./weather.js?v=9"></script>
-<script src="./app.js?v=9"></script>
-<script src="./database.js?v=9"></script>
+<script src="./weather.js?v=11"></script>
+<script src="./app.js?v=11"></script>
+<script src="./database.js?v=11"></script>
 </body>
 </html>
