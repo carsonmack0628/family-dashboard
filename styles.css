@@ -288,13 +288,27 @@ li input[type="checkbox"]:focus-visible{outline:2px solid var(--acc);outline-off
 #listCard{container-type:inline-size}
 @container (max-width:195px){.list-tabs button{font-size:.78rem;padding:5px 6px}}
 
-/* Center the weather symbol in the space after the actual temperature text.
-   Other weather lines retain their full-width layout. */
+/* Vertically center the weather symbol alongside all three weather text rows.
+   The text stays in the left column, leaving the icon its own space. */
 #wxCard{container-type:inline-size;--weather-gutter:20px;padding-inline:var(--weather-gutter)}
-#wxCard .wx{grid-template-columns:max-content minmax(0,1fr);column-gap:0}
+#wxCard .wx{
+  flex:1 0 auto;margin:0;min-height:min-content;
+  grid-template-columns:max-content minmax(0,1fr);
+  grid-template-rows:repeat(3,max-content);
+  align-content:center;column-gap:0;
+}
+#wxCard .wx>div:nth-child(2)>div:nth-child(2),
+#wxCard .wx .mut{
+  grid-column:1;
+  max-width:53cqw;min-width:0;overflow-wrap:anywhere;
+}
+#wxCard .wx>div:nth-child(2)>div:nth-child(2){grid-row:2}
+#wxCard .wx .mut{grid-row:3;text-wrap:balance}
+
 #wxCard .wx .tmp{font-size:3.3rem;font-size:min(3.3rem,34cqw);justify-self:start}
 #wxCard .wx .big{
-  display:flex;align-items:center;justify-content:center;justify-self:stretch;
+  display:flex;align-items:center;justify-content:center;justify-self:stretch;align-self:center;
+  grid-row:1 / 4;
   container-type:inline-size;text-align:center;min-width:0;
   transform:translateX(calc(var(--weather-gutter) / 2));
   font-size:inherit;line-height:1;
