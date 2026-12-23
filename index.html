@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="Family">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<link rel="icon" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=9">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="./styles.css?v=6">
+<link rel="stylesheet" href="./styles.css?v=9">
 </head>
 <body>
 <div class="grid" id="dashboard" inert aria-hidden="true">
@@ -25,12 +25,18 @@
   <section class="card"><h2 id="rH">Reason I Like You</h2><div class="reason" id="reason">Add your first reason below ♥</div>
     <div class="add" id="rRow"><input id="rText" placeholder="Why I like you…" style="flex:3"><button class="b" id="rAdd">Add</button><button class="b g" id="rNext">Another</button></div>
   </section>
-  <section class="card"><h2>To-Do List</h2><ul id="chores"></ul>
-    <div class="add"><input id="cText" placeholder="New to-do" style="flex:3"><select id="cWho"><option>Carson</option><option>Jamie</option><option>Anyone</option></select><button class="b" id="cAdd">Add</button></div>
-    <div class="add"><button class="b g" id="cReset">Uncheck all</button></div>
+  <section class="card" id="listCard">
+    <div class="list-tabs" role="group" aria-label="Choose list"><button type="button" id="choresTab" aria-pressed="true" aria-controls="choresPanel">To-Do</button><button type="button" id="shopTab" aria-pressed="false" aria-controls="shopPanel" aria-label="Shopping List">Shopping</button></div>
+    <div class="list-panel" id="choresPanel"><ul id="chores" aria-label="To-Do List"></ul>
+      <div class="add"><input id="cText" placeholder="New to-do" style="flex:3"><select id="cWho"><option>Carson</option><option>Jamie</option><option>Anyone</option></select><button class="b" id="cAdd">Add</button></div>
+      <div class="add"><button class="b g" id="cReset">Uncheck all</button></div>
+    </div>
+    <div class="list-panel" id="shopPanel" hidden><ul id="shop" aria-label="Shopping List"></ul>
+      <div class="add"><input id="sText" placeholder="Add item" style="flex:3"><button class="b" id="sAdd">Add</button><button class="b g" id="sClear">Clear checked</button></div>
+    </div>
   </section>
-  <section class="card"><h2>Shopping List</h2><ul id="shop"></ul>
-    <div class="add"><input id="sText" placeholder="Add item" style="flex:3"><button class="b" id="sAdd">Add</button><button class="b g" id="sClear">Clear checked</button></div>
+  <section class="card" id="ideasCard"><h2>Activity Ideas</h2><ul id="ideas" aria-label="Activity Ideas"></ul>
+    <div class="add"><input id="iText" placeholder="Add activity" style="flex:3"><button class="b" id="iAdd">Add</button><button class="b g" id="iClear">Clear checked</button></div>
   </section>
   <section class="card" id="clockCard"><div id="time"></div><div id="date"></div><button class="xp" id="accountButton" type="button" aria-label="Account and sync status" title="Account and sync status"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button></section>
 </div>
@@ -58,8 +64,8 @@
 <div id="syncNotice" role="status" aria-live="polite" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
-<script src="./weather.js?v=6"></script>
-<script src="./app.js?v=6"></script>
-<script src="./database.js?v=6"></script>
+<script src="./weather.js?v=9"></script>
+<script src="./app.js?v=9"></script>
+<script src="./database.js?v=9"></script>
 </body>
 </html>

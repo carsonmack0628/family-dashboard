@@ -1,6 +1,6 @@
 // Shared Supabase data adapter. App UI never receives an administrative key.
 (() => {
-  const COLLECTIONS=["events","reasons","chores","shop","settings"];
+  const COLLECTIONS=["events","reasons","chores","shop","ideas","settings"];
   const cfg=window.FAMILY_CONFIG;
   const ACCOUNT=$("accountButton"), AUTH=$("authScreen"), FORM=$("loginForm"), DIALOG=$("accountDialog");
   let client, activeUser=null, generation=0, initialized=false, channel=null;
@@ -38,7 +38,7 @@
     $("pg").classList.remove("open","edit"); $("wxPage").classList.remove("open"); closeEd();
     $("toast").classList.remove("show"); undoFn=null;
     document.querySelectorAll(".card.edit").forEach(c=>c.classList.remove("edit"));
-    ["eTitle","eTime","rText","cText","sText","pA1","pA2","pA3"].forEach(id=>{const x=$(id);if(x&&x.tagName==="INPUT")x.value=""});
+    ["eTitle","eTime","rText","cText","sText","iText","pA1","pA2","pA3"].forEach(id=>{const x=$(id);if(x&&x.tagName==="INPUT")x.value=""});
     $("pgBody").innerHTML=""; $("pgAdd").innerHTML=""; $("edF").innerHTML="";
     $("syncNotice").hidden=true; if(DIALOG.open)DIALOG.close();
     renderAll();
@@ -92,7 +92,7 @@
       if(serialized!==previousRows||beforeOwner!==ownC||!initialized){
         const next=Object.fromEntries(COLLECTIONS.map(k=>[k,[]]));
         for(const r of rows)if(next[r.kind])next[r.kind].push(translate(r));
-        for(const c of COLLECTIONS)next[c].sort((a,b)=>((c==="chores"||c==="shop")?orderCompare(a,b):((a.created||0)-(b.created||0)||a.id.localeCompare(b.id))));
+        for(const c of COLLECTIONS)next[c].sort((a,b)=>((c==="chores"||c==="shop"||c==="ideas")?orderCompare(a,b):((a.created||0)-(b.created||0)||a.id.localeCompare(b.id))));
         data=next;previousRows=(drag||reorderBusy)?"":serialized;
         // Avoid rerendering a list while a pointer drag is in flight.
         if(!drag&&!reorderBusy)renderAll();else pendingSync=true;

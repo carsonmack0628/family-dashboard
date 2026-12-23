@@ -1,6 +1,6 @@
-const CACHE = "family-dashboard-shell-v6";
+const CACHE = "family-dashboard-shell-v9";
 const BASE = self.registration.scope;
-const SHELL = ["./","./index.html","./styles.css?v=6","./app.js?v=6","./database.js?v=6","./weather.js?v=6","./config.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"];
+const SHELL = ["./","./index.html","./styles.css?v=9","./app.js?v=9","./database.js?v=9","./weather.js?v=9","./config.js","./favicon.png?v=9","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"];
 const urls = new Set(SHELL.map(path=>new URL(path,BASE).href));
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));

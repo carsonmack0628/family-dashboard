@@ -16,7 +16,7 @@ h1{font-size:1.6rem;margin:0}
 .grid>.card:nth-child(1),.grid>.card:nth-child(4){border-top-color:var(--acc2)}.grid>.card:nth-child(2),.grid>.card:nth-child(5){border-top-color:var(--gold)}
 .card h2{font-size:1.05rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 6px;flex:none}
 .card{display:flex;flex-direction:column;overflow:hidden}
-#events,#chores,#shop,#wx,.reason{flex:1;min-height:0;overflow:auto}
+#events,#chores,#shop,#ideas,#wx,.reason{flex:1;min-height:0;overflow:auto}
 .card>button{display:none;flex:none;align-self:flex-start}
 .card.edit>button{display:block}
 #clockCard{justify-content:center}
@@ -205,8 +205,8 @@ li.drag{position:relative;z-index:5;background:var(--card);box-shadow:0 8px 24px
 button.hd{border:0;background:transparent;color:var(--mut);font:inherit;font-size:1.4rem;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:1.6rem;min-height:1.6rem;padding:4px;border-radius:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 button.hd:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button.hd:active,li.drag button.hd{cursor:grabbing;background:var(--bg)}
-#chores li,#shop li{gap:5px}
-#chores li .x,#shop li .x{flex:none;padding:4px 5px;font-size:1.4rem}
+#chores li,#shop li,#ideas li{gap:5px}
+#chores li .x,#shop li .x,#ideas li .x{flex:none;padding:4px 5px;font-size:1.4rem}
 #chores .who{padding:2px 5px;white-space:nowrap}
 
 /* Allow sideways week gestures without blocking vertical scrolling in a day. */
@@ -228,8 +228,10 @@ button.hd:active,li.drag button.hd{cursor:grabbing;background:var(--bg)}
 }
 #clockCard{container-type:inline-size}
 #time{
-  font-size:3rem;
-  font-size:min(3.6rem,28cqw);
+  font-size:3.75rem;
+  font-size:min(4.5rem,35cqw);
+  max-width:100%;
+  min-width:0;
   font-weight:650;
   line-height:1.06;
   letter-spacing:-.045em;
@@ -262,3 +264,34 @@ li input[type="checkbox"]:checked::after{
   transform:translate(-50%,-50%) rotate(45deg);
 }
 li input[type="checkbox"]:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+
+/* The list switch takes the place of the original to-do heading. */
+.list-tabs{
+  align-self:flex-start;display:flex;align-items:center;flex:none;
+  max-width:calc(100% - 1.3rem);gap:2px;padding:3px;
+  margin:0 0 8px;border-radius:999px;background:var(--bg);
+}
+.list-tabs button{
+  min-width:0;flex:0 1 auto;border:0;border-radius:999px;padding:5px 10px;
+  font:inherit;font-size:.88rem;font-weight:600;line-height:1.3;
+  white-space:nowrap;cursor:pointer;background:transparent;color:var(--mut);
+}
+.list-tabs button[aria-pressed="true"]{
+  background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.10);
+}
+.list-tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media (max-width:700px) and (orientation:portrait){.list-tabs button{padding:5px 6px;font-size:.8rem}}
+
+
+/* Each list retains its own scroll position, draft and add controls. */
+.list-panel{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.list-panel[hidden]{display:none}
+#listCard{container-type:inline-size}
+@container (max-width:195px){.list-tabs button{font-size:.78rem;padding:5px 6px}}
+
+/* Center the weather symbol in the space after the actual temperature text.
+   Other weather lines retain their full-width layout. */
+#wxCard{container-type:inline-size;--weather-gutter:20px;padding-inline:var(--weather-gutter)}
+#wxCard .wx{grid-template-columns:max-content minmax(0,1fr);column-gap:0}
+#wxCard .wx .tmp{font-size:3.3rem;font-size:min(3.3rem,34cqw);justify-self:start}
+#wxCard .wx .big{justify-self:center;text-align:center;transform:translateX(calc(var(--weather-gutter) / 2));font-size:3.5rem;font-size:min(3.5rem,30cqw)}
