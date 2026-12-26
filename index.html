@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Family Dashboard</title>
+<title>HomeWell</title>
 <meta name="description" content="A shared family dashboard.">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Family">
+<meta name="apple-mobile-web-app-title" content="HomeWell">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=11">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=11">
@@ -45,9 +45,9 @@
 <div id="pg"><div id="pgHead"><button class="b" id="pgBack">← Back</button><div class="ttl" id="pgTtl"></div><button class="b g" id="accountButton" type="button" aria-label="Account and sync status" title="Account and sync status" hidden>Account</button></div><div id="pgBody"></div><div class="add" id="pgAdd"></div></div>
 <div id="ed"><div id="edBox"><div class="ttl" id="edT"></div><div id="edF"></div><div class="edb"><button class="b g" id="edDel">Delete</button><span style="flex:1"></span><button class="b g" id="edCan">Cancel</button><button class="b" id="edSave">Save</button></div></div></div>
 <div id="toast"></div>
-<div id="authScreen" role="dialog" aria-modal="true" aria-label="Sign in to Family Dashboard">
+<div id="authScreen" role="dialog" aria-modal="true" aria-label="Sign in to HomeWell">
   <section class="auth-card">
-    <h1>Family Dashboard</h1>
+    <h1>HomeWell</h1>
     <p class="mut" id="authMessage" role="status">Connecting…</p>
     <form id="loginForm" hidden>
       <label for="email">Email</label><input type="email" id="email" autocomplete="username" required>
@@ -67,6 +67,6 @@
 <script src="./config.js"></script>
 <script src="./weather.js?v=11"></script>
 <script src="./app.js?v=11"></script>
-<script src="./database.js?v=11"></script>
+<script src="./database.js?v=12"></script>
 </body>
 </html>

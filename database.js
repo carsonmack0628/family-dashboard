@@ -83,7 +83,7 @@
       const role=await membership(uid);
       if(g!==generation)return false;
       if(!role) {
-        stop();showAuth("This account is not authorized for the family dashboard. Ask the project owner to add it.",{signout:true});return false;
+        stop();showAuth("This account is not authorized for HomeWell. Ask the project owner to add it.",{signout:true});return false;
       }
       const beforeOwner=ownC;ownC=role==="owner";
       const rows=await readRows();

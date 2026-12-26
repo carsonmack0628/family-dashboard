@@ -1,2 +1,2 @@
-# family-dashboard
-Family Dashboard
+# HomeWell
+Your shared household dashboard.

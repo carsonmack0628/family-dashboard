@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Family Dashboard",
-  "short_name": "Family",
+  "name": "HomeWell",
+  "short_name": "HomeWell",
   "description": "Your shared household dashboard",
   "start_url": "./",
   "scope": "./",
